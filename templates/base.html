@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tahfidz Monitor – PPTQ Nawwir Quluubanaa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --emerald:#065f46;--emerald-mid:#059669;--emerald-light:#d1fae5;
+  --emerald-soft:#ecfdf5;--gold:#92400e;--gold-light:#fef3c7;
+  --coral:#991b1b;--coral-light:#fee2e2;
+  --blue:#1e40af;--blue-light:#dbeafe;
+  --amber:#b45309;--amber-light:#fef3c7;
+  --sidebar-w:240px;--bg:#f0faf5;--white:#fff;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;
+  --radius:12px;--shadow:0 1px 4px rgba(0,0,0,.08);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--emerald);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;padding:0 0 1.5rem;z-index:100;}
+.sb-brand{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:.5rem;}
+.sb-brand .arabic{font-family:'Amiri',serif;color:rgba(255,255,255,.9);font-size:1.1rem;line-height:1.4;}
+.sb-brand .sub{color:rgba(255,255,255,.55);font-size:.72rem;margin-top:.15rem;}
+.sb-nav{flex:1;padding:0 .75rem;}
+.sb-label{color:rgba(255,255,255,.35);font-size:.65rem;text-transform:uppercase;letter-spacing:1px;padding:.75rem .5rem .3rem;}
+.sb-link{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.7);text-decoration:none;padding:.6rem .75rem;border-radius:8px;margin-bottom:2px;font-size:.85rem;font-weight:500;transition:all .18s;}
+.sb-link i{width:16px;text-align:center;font-size:.85rem;}
+.sb-link:hover{background:rgba(255,255,255,.1);color:#fff;}
+.sb-link.active{background:rgba(255,255,255,.15);color:#fff;}
+.sb-bottom{padding:0 .75rem;border-top:1px solid rgba(255,255,255,.12);padding-top:1rem;}
+.sb-stat{background:rgba(255,255,255,.08);border-radius:8px;padding:.75rem 1rem;color:rgba(255,255,255,.85);font-size:.78rem;}
+.sb-stat strong{font-size:1.3rem;font-weight:700;display:block;}
+.main{margin-left:var(--sidebar-w);flex:1;padding:1.75rem;max-width:calc(100vw - var(--sidebar-w));}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:var(--radius);padding:.9rem 1.25rem;margin-bottom:1.5rem;border:1px solid var(--border);}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--emerald);color:#fff;border:none;padding:.55rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none;transition:opacity .15s;}
+.btn:hover{opacity:.9;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:1.1rem 1.25rem;border:1px solid var(--border);display:flex;align-items:center;gap:1rem;}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.stat-label{font-size:.72rem;color:var(--muted);margin-bottom:.2rem;}
+.stat-val{font-size:1.6rem;font-weight:700;line-height:1;}
+.stat-sub{font-size:.7rem;color:var(--muted);margin-top:.2rem;}
+.content-grid{display:grid;grid-template-columns:1fr 360px;gap:1.25rem;}
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);}
+.card-head{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.card-head h2{font-size:.88rem;font-weight:700;color:var(--text);}
+.card-body{padding:1.25rem;}
+.search-bar{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:.35rem .75rem;font-size:.8rem;color:var(--muted);background:var(--bg);}
+.search-bar input{border:none;background:transparent;font-size:.8rem;color:var(--text);width:160px;outline:none;}
+table{width:100%;border-collapse:collapse;font-size:.8rem;}
+thead th{padding:.6rem 1rem;text-align:left;background:var(--bg);color:var(--muted);font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+tbody tr:hover{background:var(--emerald-soft);}
+tbody td{padding:.65rem 1rem;vertical-align:middle;}
+.tbl-name{font-weight:600;font-size:.82rem;}
+.tbl-sub{font-size:.7rem;color:var(--muted);}
+.prog-wrap{width:80px;}
+.prog-bg{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:var(--emerald-mid);}
+.badge{display:inline-block;padding:.22em .65em;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap;}
+.b-green{background:var(--emerald-light);color:var(--emerald);}
+.b-blue{background:var(--blue-light);color:var(--blue);}
+.b-amber{background:var(--amber-light);color:var(--amber);}
+.b-coral{background:var(--coral-light);color:var(--coral);}
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.4px;}
+.form-control{width:100%;padding:.55rem .8rem;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text);background:var(--white);outline:none;transition:border .15s;font-family:inherit;}
+.form-control:focus{border-color:var(--emerald-mid);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.range-wrap{display:flex;align-items:center;gap:10px;}
+.range-wrap input[type=range]{flex:1;accent-color:var(--emerald-mid);}
+.range-val{font-size:.85rem;font-weight:700;color:var(--emerald);min-width:36px;text-align:right;}
+.paging{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.25rem;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted);}
+.paging-btns{display:flex;gap:4px;}
+.pg-btn{padding:.3rem .6rem;border:1px solid var(--border);border-radius:6px;background:var(--white);font-size:.75rem;cursor:pointer;color:var(--text);transition:all .15s;}
+.pg-btn:hover,.pg-btn.active{background:var(--emerald);color:#fff;border-color:var(--emerald);}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="arabic">نور قلوبنا</div>
+    <div class="sub">PPTQ Nawwir Quluubanaa</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Menu Utama</div>
+    <a href="/"        class="sb-link {% block nav_dash %}{% endblock %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    <a href="/prediksi" class="sb-link {% block nav_pred %}{% endblock %}"><i class="fa-solid fa-brain"></i> Prediksi Santri</a>
+    <a href="/tambah"  class="sb-link {% block nav_tamb %}{% endblock %}"><i class="fa-solid fa-user-plus"></i> Tambah Santri</a>
+    <div class="sb-label" style="margin-top:.5rem;">Informasi</div>
+    <a href="#" class="sb-link"><i class="fa-solid fa-circle-info"></i> Tentang Sistem</a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-stat">
+      <strong>{{ total_santri|default(0) }}</strong>
+      Total Santri Aktif
+    </div>
+    <div style="color:rgba(255,255,255,.4);font-size:.68rem;margin-top:.75rem;padding-left:.25rem;">{{ now }}</div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 style="font-size:1rem;font-weight:700;color:var(--emerald);">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div style="font-size:.78rem;color:var(--muted);">{{ now }}</div>
+    </div>
+    <a href="/prediksi" class="btn"><i class="fa-solid fa-calculator"></i> Hitung Prediksi</a>
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

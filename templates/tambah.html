@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block nav_tamb %}active{% endblock %}
+{% block page_title %}Tambah Data Santri{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div class="card-head"><h2><i class="fa-solid fa-user-plus" style="color:var(--emerald-mid);margin-right:6px;"></i>Form Tambah Santri Baru</h2></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Nama Santri</label>
+        <input class="form-control" name="nama" type="text" placeholder="Nama lengkap santri" required/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-control" name="gender">
+            <option value="0">♂ Putra</option>
+            <option value="1">♀ Putri</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Juz yang Dihafal</label>
+          <input class="form-control" name="juz_hafal" type="number" min="0" max="30" step="1" value="0"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Setoran (hal/minggu)</label>
+          <input class="form-control" name="setoran" type="number" min="0" step="0.1" value="2.0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Muroja'ah (hal/minggu)</label>
+          <input class="form-control" name="murojaah" type="number" min="0" step="0.1" value="4.0"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kehadiran (%)</label>
+        <input class="form-control" name="kehadiran" type="number" min="0" max="100" step="0.1" value="80"/>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+        <button type="submit" class="btn" style="flex:1;justify-content:center;padding:.75rem;">
+          <i class="fa-solid fa-save"></i> Simpan Data Santri
+        </button>
+        <a href="/" class="btn" style="background:transparent;color:var(--emerald);border:1.5px solid var(--emerald);">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

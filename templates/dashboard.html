@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block nav_dash %}active{% endblock %}
+{% block page_title %}Dashboard Prediksi Hafalan 30 Juz{% endblock %}
+{% block content %}
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+    <div style="background:{% if category=='success' %}#d1fae5{% else %}#dbeafe{% endif %};
+                color:{% if category=='success' %}#065f46{% else %}#1e40af{% endif %};
+                border:1px solid {% if category=='success' %}#6ee7b7{% else %}#93c5fd{% endif %};
+                border-radius:10px;padding:.8rem 1.2rem;margin-bottom:1rem;font-size:.85rem;font-weight:600;">
+      {{ message }}
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#d1fae5;"><i class="fa-solid fa-users" style="color:#065f46;"></i></div>
+    <div><div class="stat-label">Total Santri</div><div class="stat-val" style="color:#065f46;">{{ summary.total }}</div><div class="stat-sub">Aktif di PPTQ</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#dbeafe;"><i class="fa-solid fa-star" style="color:#1e40af;"></i></div>
+    <div><div class="stat-label">Hampir Khatam</div><div class="stat-val" style="color:#1e40af;">{{ summary.hampir_khatam }}</div><div class="stat-sub">Sisa ≤ 6 bulan</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fef3c7;"><i class="fa-solid fa-arrow-trend-up" style="color:#b45309;"></i></div>
+    <div><div class="stat-label">Progres Baik</div><div class="stat-val" style="color:#b45309;">{{ summary.baik }}</div><div class="stat-sub">Sisa 7–24 bulan</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fee2e2;"><i class="fa-solid fa-circle-exclamation" style="color:#991b1b;"></i></div>
+    <div><div class="stat-label">Perlu Perhatian</div><div class="stat-val" style="color:#991b1b;">{{ summary.perlu_perhatian }}</div><div class="stat-sub">Sisa > 24 bulan</div></div>
+  </div>
+</div>
+
+<!-- CONTENT GRID -->
+<div class="content-grid">
+
+  <!-- TABEL -->
+  <div class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-table-list" style="color:var(--emerald-mid);margin-right:6px;"></i>Data Seluruh Santri</h2>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass" style="font-size:.75rem;"></i>
+          <input type="text" id="searchInput" placeholder="Cari nama santri…" oninput="filterTable()"/>
+        </div>
+        <a href="/tambah" class="btn" style="font-size:.75rem;padding:.4rem .85rem;white-space:nowrap;">
+          <i class="fa-solid fa-plus"></i> Tambah
+        </a>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="santriTable">
+        <thead>
+          <tr>
+            <th>No</th><th>Nama Santri</th><th>Gender</th>
+            <th>Juz</th><th>Progress</th><th>Setoran</th>
+            <th>Muroja'ah</th><th>Kehadiran</th>
+            <th>Prediksi Sisa</th><th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in santri_list %}
+          <tr>
+            <td style="color:var(--muted);font-size:.75rem;">{{ loop.index }}</td>
+            <td>
+              <div class="tbl-name">{{ s.Nama }}</div>
+              <div class="tbl-sub">{{ s.gender_label }}</div>
+            </td>
+            <td>
+              {% if s.gender_label == 'Putri' %}
+                <span class="badge" style="background:#fce7f3;color:#9d174d;">♀ Putri</span>
+              {% else %}
+                <span class="badge b-blue">♂ Putra</span>
+              {% endif %}
+            </td>
+            <td><b>{{ s.Juz_Hafal|int }}</b>/30</td>
+            <td>
+              <div class="prog-wrap">
+                <div class="prog-bg"><div class="prog-fill" style="width:{{ s.progress_pct }}%;"></div></div>
+                <div style="font-size:.65rem;color:var(--muted);">{{ s.progress_pct }}%</div>
+              </div>
+            </td>
+            <td>{{ s.Setoran }}</td>
+            <td>{{ s.Murojaah }}</td>
+            <td>{{ s.Kehadiran }}%</td>
+            <td>
+              <b style="color:{{ s.color }};">
+                {% if s.prediksi_bulan == 0 %}🎉 Khatam{% else %}{{ s.prediksi_bulan }} bln{% endif %}
+              </b>
+            </td>
+            <td>
+              <span class="badge" style="background:{{ s.color }}18;color:{{ s.color }};border:1px solid {{ s.color }}40;">
+                {{ s.icon }} {{ s.status }}
+              </span>
+            </td>
+            <!-- TOMBOL AKSI EDIT & HAPUS -->
+            <td>
+              <div style="display:flex;gap:4px;">
+                <a href="/edit/{{ loop.index0 }}"
+                   style="display:inline-flex;align-items:center;gap:4px;padding:.3rem .6rem;background:#dbeafe;color:#1e40af;border-radius:6px;text-decoration:none;font-size:.72rem;font-weight:600;transition:all .15s;"
+                   onmouseover="this.style.background='#1e40af';this.style.color='#fff'"
+                   onmouseout="this.style.background='#dbeafe';this.style.color='#1e40af'">
+                  <i class="fa-solid fa-pen-to-square"></i> Edit
+                </a>
+                <button onclick="konfirmasiHapus({{ loop.index0 }}, '{{ s.Nama }}')"
+                   style="display:inline-flex;align-items:center;gap:4px;padding:.3rem .6rem;background:#fee2e2;color:#991b1b;border:none;border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s;"
+                   onmouseover="this.style.background='#991b1b';this.style.color='#fff'"
+                   onmouseout="this.style.background='#fee2e2';this.style.color='#991b1b'">
+                  <i class="fa-solid fa-trash"></i> Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="paging">
+      <span style="font-size:.75rem;color:var(--muted);">Total {{ santri_list|length }} santri</span>
+    </div>
+  </div>
+
+  <!-- PANEL KANAN -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="card">
+      <div class="card-head"><h2>Distribusi Status Hafalan</h2></div>
+      <div class="card-body" style="padding:.75rem 1.25rem;">
+        {% set items = [
+          ('Hampir Khatam','#059669', summary.hampir_khatam),
+          ('Progres Baik','#1e40af', summary.baik),
+          ('Perlu Perhatian','#dc2626', summary.perlu_perhatian)
+        ] %}
+        {% for label, color, count in items %}
+        <div style="margin-bottom:.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.73rem;margin-bottom:.3rem;">
+            <span>{{ label }}</span>
+            <span style="font-weight:700;color:{{ color }};">{{ count }} santri</span>
+          </div>
+          <div style="background:var(--border);border-radius:4px;height:7px;overflow:hidden;">
+            <div style="height:100%;background:{{ color }};border-radius:4px;
+              width:{% if summary.total > 0 %}{{ (count/summary.total*100)|round|int }}{% else %}0{% endif %}%;
+              transition:width .5s;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2><i class="fa-solid fa-trophy" style="color:#b45309;margin-right:6px;"></i>Santri Terbaik Progresnya</h2>
+      </div>
+      <div style="padding:.5rem 0;">
+        {% set sorted_list = santri_list|sort(attribute='Juz_Hafal',reverse=True) %}
+        {% for s in sorted_list %}
+        {% if loop.index <= 5 %}
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 1.25rem;border-bottom:1px solid var(--border);">
+          <div style="width:24px;height:24px;border-radius:50%;
+            background:{% if loop.index==1 %}#fef3c7{% elif loop.index==2 %}#e0f2fe{% else %}#f0fdf4{% endif %};
+            display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;
+            color:{% if loop.index==1 %}#b45309{% elif loop.index==2 %}#1e40af{% else %}#065f46{% endif %};">
+            {{ loop.index }}
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:.8rem;font-weight:600;">{{ s.Nama }}</div>
+            <div style="font-size:.68rem;color:var(--muted);">{{ s.Juz_Hafal|int }} juz dihafal</div>
+          </div>
+          <span class="badge" style="background:{{ s.color }}18;color:{{ s.color }};">
+            {% if s.prediksi_bulan == 0 %}🎉 Khatam{% else %}{{ s.prediksi_bulan }} bln{% endif %}
+          </span>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div id="modalHapus" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:2rem;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+    <div style="width:56px;height:56px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;">🗑️</div>
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:.5rem;">Hapus Data Santri?</h3>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:1.5rem;">
+      Data santri <b id="namaHapus" style="color:var(--text);"></b> akan dihapus permanen dan tidak dapat dikembalikan.
+    </p>
+    <div style="display:flex;gap:.75rem;justify-content:center;">
+      <button onclick="tutupModal()" style="padding:.6rem 1.5rem;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:.83rem;cursor:pointer;font-weight:600;">Batal</button>
+      <form id="formHapus" method="POST" style="margin:0;">
+        <button type="submit" style="padding:.6rem 1.5rem;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:.83rem;cursor:pointer;font-weight:600;">
+          <i class="fa-solid fa-trash"></i> Ya, Hapus
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterTable(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('#santriTable tbody tr').forEach(r=>{
+    r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function konfirmasiHapus(index, nama){
+  document.getElementById('namaHapus').textContent = nama;
+  document.getElementById('formHapus').action = '/hapus/' + index;
+  document.getElementById('modalHapus').style.display = 'flex';
+}
+
+function tutupModal(){
+  document.getElementById('modalHapus').style.display = 'none';
+}
+
+// Tutup modal jika klik di luar
+document.getElementById('modalHapus').addEventListener('click', function(e){
+  if(e.target === this) tutupModal();
+});
+</script>
+{% endblock %}
